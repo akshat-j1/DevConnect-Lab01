@@ -38,7 +38,11 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
     /**
     * SELECT COUNT(*) FROM developers WHERE email = ? OR phone_number = ?
      */
-    public boolean existsByEmailOrPhoneNumber(String email, String phoneNumber);
+    boolean existsByEmailOrPhoneNumber(String email, String phoneNumber);
+
+    boolean existsByEmailAndDeveloperIdNot(String email, Long developerId);
+
+    boolean existsByPhoneNumberAndDeveloperIdNot(String phoneNumber, Long developerId);
 
 
     /**
@@ -54,12 +58,6 @@ public interface DeveloperRepository extends JpaRepository<Developer, Long> {
     @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skillName)")
     public List<Developer> getDeveloperBySkill(@Param("skillName") String skill);
 
-    /**
-     * Native SQL query (using actual table/column names, not entity names).
-     * Use when JPQL can't express what you need.
-     */
-    @Query(value = "SELECT COUNT(*) FROM developers WHERE email = :email AND " +
-            "phone_number = :phoneNumber", nativeQuery = true)
     Optional<Developer> findByEmailAndPhoneNumber(String email, String phoneNumber);
 
 }
