@@ -3,9 +3,11 @@ package com.devconnect.DevConnect.service.Impl;
 import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequestDTO;
 import com.devconnect.DevConnect.dto.developer.DeveloperResponseDTO;
 import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.mapper.DeveloperMapper;
 import com.devconnect.DevConnect.repository.DeveloperRepository;
 import com.devconnect.DevConnect.service.DeveloperService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -14,9 +16,11 @@ import java.util.Optional;
 public class DeveloperServiceImpl implements DeveloperService {
 
     private final DeveloperRepository developerRepository;
+    private final DeveloperMapper developerMapper;
 
-    public DeveloperServiceImpl(DeveloperRepository developerRepository) {
+    public DeveloperServiceImpl(DeveloperRepository developerRepository, DeveloperMapper developerMapper) {
         this.developerRepository = developerRepository;
+        this.developerMapper = developerMapper;
     }
 
     @Override
@@ -37,6 +41,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     }
 
     @Override
+    @Transactional
     public DeveloperResponseDTO createDeveloper(
             CreateDeveloperRequestDTO createDeveloperRequestDTO
     ) {
@@ -46,19 +51,11 @@ public class DeveloperServiceImpl implements DeveloperService {
             return null;
         }
 
-        Developer newDeveloper = new Developer();
-        newDeveloper.setName(createDeveloperRequestDTO.getName());
-        newDeveloper.setEmail(createDeveloperRequestDTO.getEmail());
-        newDeveloper.setPhoneNumber(createDeveloperRequestDTO.getPhoneNumber());
-        newDeveloper.setBio(createDeveloperRequestDTO.getBio());
-        newDeveloper.setLinkedInURL(createDeveloperRequestDTO.getLinkedInUrl());
-        newDeveloper.setGitHubURL(createDeveloperRequestDTO.getGithubUrl());
-
-
+        Developer newDeveloper = developerMapper.toEntity(createDeveloperRequestDTO);
 
         Developer savedDeveloper = developerRepository.save(newDeveloper);
 
-        return DeveloperResponseDTO.from(savedDeveloper);
+        return developerMapper.toResponse(savedDeveloper);
     }
 
 }

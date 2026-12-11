@@ -133,6 +133,10 @@ public class Developer {
         return skills;
     }
 
+    public void setSkills(List<Skill> skills) {
+        this.skills = new ArrayList<>(skills);
+    }
+
     public void addSkills(List<Skill> skills) {
         if(this.skills == null) {
             this.skills = new ArrayList<>();
